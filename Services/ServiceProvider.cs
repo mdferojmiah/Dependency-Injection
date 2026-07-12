@@ -6,10 +6,12 @@ namespace Dependecy_Injection.Services;
 public class ServiceProvider
 {
     private readonly IReadOnlyList<ServiceDescriptor> _serviceDescriptors;
+    private readonly Dictionary<Type, object> _singletonInstance;
 
     public ServiceProvider(IReadOnlyList<ServiceDescriptor> serviceDescriptors)
     {
         _serviceDescriptors = serviceDescriptors;
+        _singletonInstance = new Dictionary<Type, object>();
     }
 
     public T GetRequiredService<T>()
@@ -17,7 +19,7 @@ public class ServiceProvider
         return (T)GetService(typeof(T));
     }
 
-    public object GetService(Type serviceType)
+    private object GetService(Type serviceType)
     {
         var serviceDescriptor = _serviceDescriptors.FirstOrDefault(x => x.ServiceType == serviceType)
                                 ?? throw new Exception($"{serviceType.Name} is not Registered.");
@@ -25,11 +27,23 @@ public class ServiceProvider
         return serviceDescriptor.Lifetime switch
         {
             ServiceLifetime.Transient => CreateInstance(serviceDescriptor.ImplementationType),
+            ServiceLifetime.Singleton => CreateOrGetObject(_singletonInstance, serviceDescriptor),
             _ => throw new NotImplementedException("Invalid Lifetime")
         };
     }
 
-    public object CreateInstance(Type implementationType)
+    private object CreateOrGetObject(Dictionary<Type, object> cache, ServiceDescriptor serviceDescriptor)
+    {
+        if(cache.TryGetValue(serviceDescriptor.ServiceType, out var existing))
+        {
+            return existing;
+        }
+        var instance = CreateInstance(serviceDescriptor.ImplementationType);
+        cache[serviceDescriptor.ServiceType] = instance;
+        return instance;
+    }
+
+    private object CreateInstance(Type implementationType)
     {
         var constructors = implementationType.GetConstructors();
         var firstConstructor = constructors.FirstOrDefault()

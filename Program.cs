@@ -6,8 +6,10 @@ using Dependecy_Injection.Services;
 // var consumer = new ConsumerService(random);
 
 var services = new ServiceCollection();
-services.AddTransient<IRandomService, RandomService>();
+//services.AddTransient<IRandomService, RandomService>();
+services.AddSingleton<IRandomService, RandomService>();
 services.AddTransient<IConsumerService, ConsumerService>();
+//services.AddSingleton<IConsumerService, ConsumerService>();
 
 var ServiceProvider = services.BuildServiceProvider();
 
