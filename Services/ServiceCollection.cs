@@ -34,6 +34,16 @@ public class ServiceCollection
         _serviceDescriptors.Add(serviceDescriptor);
     }
 
+    public void AddScoped<TServiceType, TImplementationType>()
+    {
+        var serviceDescriptor = new ServiceDescriptor(
+            typeof(TServiceType),
+            typeof(TImplementationType),
+            ServiceLifetime.Scoped
+        );
+        _serviceDescriptors.Add(serviceDescriptor);
+    }
+
     public ServiceProvider BuildServiceProvider()
     {
         return new ServiceProvider(_serviceDescriptors.AsReadOnly());
